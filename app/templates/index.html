@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scoring Coobelmira - Sistema de Análisis de Riesgo de Crédito</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Estilos personalizados -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="background-glows">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+    </div>
+
+    <header class="main-header">
+        <div class="logo-area">
+            <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M2 17L12 22L22 17" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M2 12L12 17L22 12" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <defs>
+                    <linearGradient id="logoGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#00f2fe"/>
+                        <stop offset="1" stop-color="#4facfe"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+            <div class="logo-text">
+                <h1>Scoring <span>Coobelmira</span></h1>
+                <p>Sistema de Administración de Riesgo de Crédito</p>
+            </div>
+        </div>
+        <div class="header-badge">
+            <span class="badge-dot pulse"></span>
+            <span class="badge-lbl">Cumplimiento Supersolidaria Vigente</span>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+        
+        <!-- SECCIÓN DE BÚSQUEDA Y SEED TAGS -->
+        <section class="search-section glass-card">
+            <h2>Consulta de Asociado</h2>
+            <p class="section-desc">Ingrese el número de Cédula del asociado para iniciar el análisis crediticio o consulte los perfiles de prueba rápidos a continuación.</p>
+            
+            <div class="search-bar-container">
+                <div class="search-input-wrapper">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M11 19C15.4183 19 19 15.4183 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M21 21L16.65 16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <input type="text" id="search-cedula" placeholder="Ej. 101010" autocomplete="off">
+                </div>
+                <button id="btn-buscar" class="btn btn-primary">
+                    <span>Consultar</span>
+                </button>
+            </div>
+
+            <!-- Tags Semilla para Validación Directa -->
+            <div class="seed-tags-container">
+                <span class="seed-title">Perfiles Demo (Haz clic para probar):</span>
+                <div class="seed-tags">
+                    <button class="tag-btn tag-success" onclick="cargarCedula('101010')">
+                        <span class="tag-status-dot"></span> 101010 - Juan Pérez (Cat A - Aprobado)
+                    </button>
+                    <button class="tag-btn tag-warning" onclick="cargarCedula('505050')">
+                        <span class="tag-status-dot"></span> 505050 - María Torres (Cat C - Codeudor)
+                    </button>
+                    <button class="tag-btn tag-danger" onclick="cargarCedula('999999')">
+                        <span class="tag-status-dot"></span> 999999 - Carlos Restrepo (Sarlaft Alert)
+                    </button>
+                    <button class="tag-btn tag-danger" onclick="cargarCedula('888888')">
+                        <span class="tag-status-dot"></span> 888888 - Ana Gómez (Sin Habeas Data)
+                    </button>
+                    <button class="tag-btn tag-danger" onclick="cargarCedula('404040')">
+                        <span class="tag-status-dot"></span> 404040 - Pedro Infante (Insolvencia SARC)
+                    </button>
+                    <button class="tag-btn tag-info" onclick="cargarCedula('202020')">
+                        <span class="tag-status-dot"></span> 202020 - Diana Castro (Antigüedad)
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN DE RESULTADOS DINÁMICOS -->
+        <section id="result-section" class="result-layout hidden">
+            
+            <!-- PANEL IZQUIERDO: INFORMACIÓN DEL ASOCIADO -->
+            <div class="panel-left">
+                <div class="glass-card asociado-card animate-fade-in">
+                    <div class="card-header-with-badge">
+                        <h3 class="card-title">Información del Asociado</h3>
+                        <span class="asociado-id-tag">C.C. <span id="lbl-cedula">-</span></span>
+                    </div>
+
+                    <div class="asociado-profile">
+                        <div class="profile-avatar">
+                            <span id="lbl-avatar">U</span>
+                        </div>
+                        <div class="profile-details">
+                            <h4 id="lbl-nombre">-</h4>
+                            <p class="antiguedad-text">Antigüedad en cooperativa: <span id="lbl-antiguedad">-</span> meses</p>
+                        </div>
+                    </div>
+
+                    <hr class="card-divider">
+
+                    <!-- Indicadores Regulatorios -->
+                    <div class="regulatory-indicators">
+                        <div class="reg-indicator-box" id="box-habeas">
+                            <div class="indicator-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            </div>
+                            <div class="indicator-info">
+                                <h5>Habeas Data (L. 1266)</h5>
+                                <p id="lbl-habeas">-</p>
+                            </div>
+                        </div>
+
+                        <div class="reg-indicator-box" id="box-sarlaft">
+                            <div class="indicator-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            </div>
+                            <div class="indicator-info">
+                                <h5>Estado SARLAFT</h5>
+                                <p id="lbl-sarlaft">-</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="card-divider">
+
+                    <!-- Datos Financieros Declarados -->
+                    <div class="financial-declared">
+                        <h4>Declaración Financiera Registrada</h4>
+                        <div class="financial-grid">
+                            <div class="fin-box">
+                                <span class="fin-label">Aportes Sociales</span>
+                                <span class="fin-val val-aportes" id="lbl-aportes">$0.00</span>
+                            </div>
+                            <div class="fin-box">
+                                <span class="fin-label">Ingresos Mensuales</span>
+                                <span class="fin-val val-ingresos" id="lbl-ingresos">$0.00</span>
+                            </div>
+                            <div class="fin-box">
+                                <span class="fin-label">Egresos Mensuales</span>
+                                <span class="fin-val val-egresos" id="lbl-egresos">$0.00</span>
+                            </div>
+                            <div class="fin-box">
+                                <span class="fin-label">Excedente Libre</span>
+                                <span class="fin-val val-excedente" id="lbl-excedente">$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FORMULARIO DE NUEVA SOLICITUD -->
+                <div class="glass-card solicitud-form-card animate-fade-in delay-1">
+                    <h3 class="card-title">Simular Nueva Solicitud de Crédito</h3>
+                    <form id="solicitud-form" onsubmit="analizarCredito(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="monto">Monto Solicitado (COP)</label>
+                                <div class="input-currency-wrapper">
+                                    <span class="currency-symbol">$</span>
+                                    <input type="number" id="monto" value="10000000" min="100000" step="50000" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row split">
+                            <div class="form-group">
+                                <label for="plazo">Plazo (Meses)</label>
+                                <input type="number" id="plazo" value="24" min="1" max="120" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="tipo_credito">Línea de Crédito</label>
+                                <select id="tipo_credito" required>
+                                    <option value="consumo">Consumo</option>
+                                    <option value="vivienda">Vivienda</option>
+                                    <option value="microcredito">Microcrédito</option>
+                                    <option value="creacion_propia">Creación Propia</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-secondary w-full" id="btn-calcular">
+                            <span>Simular Scoring Financiero</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- PANEL DERECHO: DETALLE DEL SCORE Y GESTIÓN DE CARTERA -->
+            <div class="panel-right">
+                
+                <!-- ALERTA BLOQUEO DE LEY (HABEAS DATA / SARLAFT) -->
+                <div id="blocker-card" class="glass-card card-blocker hidden animate-shake">
+                    <div class="blocker-header">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        <h3>Solicitud Bloqueada por Control de Ley</h3>
+                    </div>
+                    <p id="lbl-blocker-desc">-</p>
+                </div>
+
+                <!-- RESULTADOS DE SCORING DETALLADOS -->
+                <div id="score-result-card" class="glass-card score-result-card animate-fade-in">
+                    <h3 class="card-title">Resumen Ejecutivo del Scoring (SARC)</h3>
+                    
+                    <div class="executive-block">
+                        <!-- Círculo Gauge de Score -->
+                        <div class="score-gauge-container">
+                            <div class="score-gauge">
+                                <svg class="progress-ring" width="160" height="160">
+                                    <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.06)" stroke-width="12" fill="transparent" r="70" cx="80" cy="80"/>
+                                    <circle id="score-ring" class="progress-ring__circle" stroke="#00f2fe" stroke-width="12" fill="transparent" r="70" cx="80" cy="80" stroke-dasharray="439.8" stroke-dashoffset="439.8"/>
+                                </svg>
+                                <div class="gauge-center">
+                                    <span class="score-number" id="lbl-score-num">0</span>
+                                    <span class="score-max">/1000 pts</span>
+                                </div>
+                            </div>
+                            <div class="risk-label-wrapper">
+                                <span class="risk-cat-letter" id="lbl-risk-cat">A</span>
+                                <span class="risk-cat-desc" id="lbl-risk-cat-desc">Riesgo Normal</span>
+                            </div>
+                        </div>
+
+                        <!-- Estado Final Decisión -->
+                        <div class="decision-box" id="box-decision">
+                            <span class="decision-subtitle">Decisión del Sistema</span>
+                            <h2 class="decision-title" id="lbl-decision-estado">-</h2>
+                            <p class="decision-desc" id="lbl-decision-desc">-</p>
+                        </div>
+                    </div>
+
+                    <hr class="card-divider">
+
+                    <!-- Desglose de Ponderadores -->
+                    <div class="score-breakdown">
+                        <h4>Ponderadores Analizados</h4>
+                        
+                        <!-- Ponderador 1: Reciprocidad -->
+                        <div class="breakdown-row">
+                            <div class="breakdown-info">
+                                <span class="breakdown-lbl">Reciprocidad (Aportes vs Crédito)</span>
+                                <span class="breakdown-score" id="lbl-score-reciprocidad">0 / 350 pts</span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar bar-reciprocidad" id="bar-reciprocidad" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Ponderador 2: Capacidad de Pago -->
+                        <div class="breakdown-row">
+                            <div class="breakdown-info">
+                                <span class="breakdown-lbl">Capacidad de Pago (RCP)</span>
+                                <span class="breakdown-score" id="lbl-score-capacidad">0 / 450 pts</span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar bar-capacidad" id="bar-capacidad" style="width: 0%;"></div>
+                            </div>
+                            <div class="breakdown-stats">
+                                <span>Cuota Estimada: <strong id="lbl-cuota-estimada">$0.00</strong></span>
+                                <span>Relación RCP: <strong id="lbl-rcp-ratio">0.0x</strong></span>
+                            </div>
+                        </div>
+
+                        <!-- Ponderador 3: Antigüedad -->
+                        <div class="breakdown-row">
+                            <div class="breakdown-info">
+                                <span class="breakdown-lbl">Fidelidad y Antigüedad de Cuenta</span>
+                                <span class="breakdown-score" id="lbl-score-antiguedad">0 / 200 pts</span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar bar-antiguedad" id="bar-antiguedad" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TABLA HISTORIAL DE SOLICITUDES -->
+                <div class="glass-card historial-card animate-fade-in delay-2">
+                    <h3 class="card-title">Historial de Solicitudes y Scores</h3>
+                    <div class="table-responsive">
+                        <table class="historial-table">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Línea</th>
+                                    <th>Monto</th>
+                                    <th>Plazo</th>
+                                    <th>Score</th>
+                                    <th>Riesgo</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historial-body">
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">No hay solicitudes radicadas para este asociado.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- SECCIÓN CUANDO NO HAY BÚSQUEDA -->
+        <section id="welcome-section" class="welcome-card glass-card">
+            <div class="welcome-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            </div>
+            <h2>Listo para la Evaluación Financiera SARC</h2>
+            <p>Ingrese un número de Cédula de asociado en la barra superior o seleccione uno de los perfiles rápidos de prueba para visualizar el motor de scoring en tiempo real con todas las variables regulatorias.</p>
+        </section>
+
+    </main>
+
+    <!-- Modal para Agregar Nuevo Asociado -->
+    <div id="modal-asociado" class="modal-overlay hidden">
+        <div class="modal-card glass-card animate-scale-up">
+            <div class="modal-header">
+                <h3>Registrar Nuevo Asociado</h3>
+                <button class="modal-close-btn" onclick="toggleModal(false)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <form id="new-asociado-form" onsubmit="guardarNuevoAsociado(event)">
+                <div class="form-row split">
+                    <div class="form-group">
+                        <label for="new-cedula">Cédula de Ciudadanía *</label>
+                        <input type="text" id="new-cedula" placeholder="Ej. 707070" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="new-nombre">Nombre Completo *</label>
+                        <input type="text" id="new-nombre" placeholder="Ej. Carlos Mendoza" required>
+                    </div>
+                </div>
+
+                <div class="form-row split">
+                    <div class="form-group">
+                        <label for="new-aportes">Aportes Sociales (COP) *</label>
+                        <input type="number" id="new-aportes" value="2000000" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="new-antiguedad">Antigüedad (Meses) *</label>
+                        <input type="number" id="new-antiguedad" value="12" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-row split">
+                    <div class="form-group">
+                        <label for="new-ingresos">Ingresos Mensuales *</label>
+                        <input type="number" id="new-ingresos" value="3000000" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="new-egresos">Egresos Mensuales *</label>
+                        <input type="number" id="new-egresos" value="1500000" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-row split">
+                    <div class="form-group">
+                        <label for="new-sarlaft">Estado SARLAFT *</label>
+                        <select id="new-sarlaft" required>
+                            <option value="APROBADO" selected>APROBADO (Sin alertas)</option>
+                            <option value="SOSPECHOSO">SOSPECHOSO (Bajo revisión)</option>
+                            <option value="RESTRIC_LIST">RESTRIC_LIST (Bloqueado/Listas OFAC)</option>
+                        </select>
+                    </div>
+                    <div class="form-group flex-row align-center">
+                        <input type="checkbox" id="new-habeas" checked>
+                        <label for="new-habeas" class="checkbox-lbl">Autoriza Habeas Data *</label>
+                    </div>
+                    <div class="form-group">
+                        <label for="new-datacredito">Score Datacrédito *</label>
+                        <input type="number" id="new-datacredito" value="600" min="150" max="950" required>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" onclick="toggleModal(false)">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Asociado</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Floating Action Button to Register Associate -->
+    <button class="fab" onclick="toggleModal(true)" title="Registrar nuevo asociado">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>Nuevo Asociado</span>
+    </button>
+
+    <footer class="main-footer">
+        <p>&copy; 2026 SARC COOP. Diseñado según los lineamientos de la Circular Básica Contable y Financiera de la Supersolidaria. Cumple Ley de Habeas Data 1266/1581.</p>
+    </footer>
+
+    <!-- JS principal -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
